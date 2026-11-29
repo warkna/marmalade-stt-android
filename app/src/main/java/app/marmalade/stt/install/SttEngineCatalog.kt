@@ -203,7 +203,7 @@ data class SttEngineDescriptor(
  */
 object SttEngineCatalog {
      private const val AR_BASE =
-        "https://huggingface.co/mah92/sherpa-onnx-nemo-ctc-ar-fastconformer-hybrid-large-pcd-v1.0-non-streaming-int8-2024-12-25/resolve/d45a4313c470a728e194d9e269e6265291eb8897"
+        "https://github.com/warkna/marmalade-stt-android/releases/download/ar-v1"
 
     /**
      * The base of Whisper turbo's language hints: auto-detect plus the major
