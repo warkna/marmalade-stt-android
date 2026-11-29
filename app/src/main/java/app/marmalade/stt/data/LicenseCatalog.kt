@@ -527,6 +527,18 @@ object LicenseCatalog {
                 "on-device only. Trained on the ReazonSpeech corpus (Japanese TV broadcast audio, Reazon " +
                 "Holdings, CDLA-Sharing-1.0, used under Japanese Copyright Act Art. 30-4).",
         ),
+                Component(
+            key = "nemo-ctc-ar",
+            name = "NVIDIA FastConformer Hybrid Large PCD (Arabic)",
+            role = "Arabic speech recognition engine, shown as Arabic (int8 ONNX export by mah92)",
+            shipsIn = "Download (Engines screen; from huggingface.co/mah92)",
+            licenseId = "CC-BY-4.0",
+            copyright = listOf(
+                "Created by NVIDIA (NeMo FastConformer hybrid Arabic model). No copyright notice is supplied with the model.",
+                "Modified by mah92: CTC branch exported to ONNX and quantized to int8 (huggingface.co/mah92/sherpa-onnx-nemo-ctc-ar-fastconformer-hybrid-large-pcd-v1.0-non-streaming-int8-2024-12-25).",
+            ),
+            note = "Licensed under CC BY 4.0 (verify on the model card). These files are an adaptation: exported to ONNX and int8-quantized, without retraining. Provided as-is, without warranties. Runs on-device only.",
+        ),
         Component(
             key = "canary-180m-flash",
             name = "NVIDIA canary-180m-flash",

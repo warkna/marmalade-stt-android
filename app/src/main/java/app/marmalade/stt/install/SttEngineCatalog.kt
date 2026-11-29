@@ -202,6 +202,8 @@ data class SttEngineDescriptor(
  * bytes (sha256 checked against the extracted tarball, #25).
  */
 object SttEngineCatalog {
+     private const val AR_BASE =
+        "https://huggingface.co/mah92/sherpa-onnx-nemo-ctc-ar-fastconformer-hybrid-large-pcd-v1.0-non-streaming-int8-2024-12-25/resolve/d45a4313c470a728e194d9e269e6265291eb8897"
 
     /**
      * The base of Whisper turbo's language hints: auto-detect plus the major
@@ -315,6 +317,22 @@ object SttEngineCatalog {
                 ),
             )
         },
+        SttEngineDescriptor(
+            id = "nemo-ctc-ar",
+            displayName = "Arabic",
+            description = R.string.engine_desc_nemo_ctc_ar,
+            family = EngineFamily.NEMO_CTC,
+            languages = listOf("ar"),
+            licenseId = "CC-BY-4.0",
+            licenseKey = "nemo-ctc-ar",
+            livePartials = false,
+            files = listOf(
+                ModelFile(FileRole.ENCODER, "model.int8.onnx", "$AR_BASE/model.int8.onnx",
+                    "714fc79628cff1916194337117579167b32385dcaf70d4b525805f4fdf07913f", 173_888_072L),
+                ModelFile(FileRole.TOKENS, "tokens.txt", "$AR_BASE/tokens.txt",
+                    "9b938381a19a69bb279cdcfc299419f25a049ea1de192e0d10317274a0f20074", 12_858L),
+            ),
+        ),
         githubRelease(ENGINES_REPO, "v4").let { base ->
             SttEngineDescriptor(
                 id = "canary-180m-flash",
