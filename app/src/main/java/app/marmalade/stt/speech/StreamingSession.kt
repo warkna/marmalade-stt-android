@@ -192,6 +192,9 @@ class StreamingSession(
          */
         internal const val PREROLL_SAMPLES = 9_600
 
+        /** Lead-in kept before the first utterance of a session (cold VAD detects late). */
+        internal const val FIRST_LEADIN_SAMPLES = 24_000
+
         /** Shortest gap between two partials; a slow decode makes it longer (see [consume]). */
         internal const val PARTIAL_INTERVAL_MS = 200L
 
@@ -290,6 +293,7 @@ class StreamingSession(
         var offset = 0 // samples of buffer already fed to the VAD
         var fed = 0 // samples fed to the VAD since reset: VadSegment.start counts in these
         var isSpeechStarted = false
+        var keepSamples = FIRST_LEADIN_SAMPLES // first utterance keeps more; reset to PREROLL after it
         // Where the utterance starts in buffer: onset minus the pre-roll. In
         // Smart Turn mode, where the turn starts: its audio stays in buffer
         // across its segments until the turn ends.
@@ -553,6 +557,12 @@ class StreamingSession(
             // lagging session would ignore cancellation until it caught up.
             ensureActive()
             buffer.append(hop.audio)
+            if (hop.index < 20) {
+                var sq = 0.0
+                for (x in hop.audio) sq += x * x
+                val db = 10 * Math.log10(sq / hop.audio.size + 1e-12)
+                Log.d(TIMING_TAG, "hop ${hop.index} ${"%.1f".format(db)} dBFS")
+            }
             preGain.append(hop.preGain)
 
             while (offset + VAD_WINDOW_SIZE < buffer.size) {
@@ -574,7 +584,9 @@ class StreamingSession(
                         // turn goes on, and so do its partials.
                         gate?.resume()
                     } else {
-                        speechStartOffset = (offset - PREROLL_SAMPLES).coerceAtLeast(0)
+                        speechStartOffset = (offset - keepSamples).coerceAtLeast(0)
+                        Log.d(TIMING_TAG, "onset at buffer ${offset / 16} ms (fed ${fed / 16} ms); lead-in ${(offset - speechStartOffset) / 16} ms")
+                        keepSamples = PREROLL_SAMPLES
                         partialFrom = speechStartOffset
                         committed.clear()
                         stabilizer.reset()
@@ -638,9 +650,9 @@ class StreamingSession(
             // Between utterances only the pre-roll can still be needed; drop
             // older audio so a long silent session doesn't grow the buffer.
             if (!isSpeechStarted && !turnOpen) {
-                if (offset > PREROLL_SAMPLES) {
-                    buffer.dropFirst(offset - PREROLL_SAMPLES)
-                    offset = PREROLL_SAMPLES
+                if (offset > keepSamples) {
+                    buffer.dropFirst(offset - keepSamples)
+                    offset = keepSamples
                 }
                 preGain.dropBefore(fed - PreGainAudio.LOOKBACK_SAMPLES)
             }
