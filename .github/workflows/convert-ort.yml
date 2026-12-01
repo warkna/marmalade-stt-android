@@ -1,0 +1,60 @@
+name: Convert Arabic model to ORT
+
+on:
+  workflow_dispatch:
+    inputs:
+      ort_version:
+        description: "onnxruntime version (the app uses 1.28.0)"
+        default: "1.28.0"
+      source_tag:
+        description: "Release holding model.int8.onnx and tokens.txt"
+        default: "ar-v1"
+      target_tag:
+        description: "New release tag for the .ort files"
+        default: "ar-v2"
+
+permissions:
+  contents: write
+
+jobs:
+  convert:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install onnxruntime
+        run: pip install "onnxruntime==${{ inputs.ort_version }}" onnx
+
+      - name: Download source files
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir work out pub
+          gh release download "${{ inputs.source_tag }}" -R "${{ github.repository }}" -D work -p model.int8.onnx -p tokens.txt
+          ls -l work
+
+      - name: Convert to ORT (Fixed, arm)
+        run: |
+          python -m onnxruntime.tools.convert_onnx_models_to_ort work/model.int8.onnx \
+            --optimization_style Fixed --target_platform arm --output_dir out
+          ls -lR out
+
+      - name: Collect files and print hashes
+        run: |
+          ORT=$(find out -name "model.int8.ort" | head -n 1)
+          [ -n "$ORT" ] || { echo "no .ort produced"; ls -lR out; exit 1; }
+          cp "$ORT" pub/model.int8.ort
+          cp work/tokens.txt pub/tokens.txt
+          sha256sum pub/model.int8.ort pub/tokens.txt
+          stat -c '%n %s' pub/model.int8.ort pub/tokens.txt
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${{ inputs.target_tag }}" pub/model.int8.ort pub/tokens.txt \
+            -R "${{ github.repository }}" \
+            --title "Arabic CTC (ORT format)" \
+            --notes "model.int8.ort converted with onnxruntime ${{ inputs.ort_version }} (Fixed, arm) from ${{ inputs.source_tag }}"
