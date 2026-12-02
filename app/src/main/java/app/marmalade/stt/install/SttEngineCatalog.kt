@@ -204,6 +204,8 @@ data class SttEngineDescriptor(
 object SttEngineCatalog {
      private const val AR_BASE =
         "https://github.com/warkna/marmalade-stt-android/releases/download/ar-v1"
+    private const val ARORT_BASE =
+        "https://github.com/warkna/marmalade-stt-android/releases/download/ar-v2"
 
     /**
      * The base of Whisper turbo's language hints: auto-detect plus the major
@@ -330,6 +332,22 @@ object SttEngineCatalog {
                 ModelFile(FileRole.ENCODER, "model.int8.onnx", "$AR_BASE/model.int8.onnx",
                     "714fc79628cff1916194337117579167b32385dcaf70d4b525805f4fdf07913f", 173_888_072L),
                 ModelFile(FileRole.TOKENS, "tokens.txt", "$AR_BASE/tokens.txt",
+                    "9b938381a19a69bb279cdcfc299419f25a049ea1de192e0d10317274a0f20074", 12_858L),
+            ),
+        ),
+        SttEngineDescriptor(
+            id = "nemo-ctc-ar-ort",
+            displayName = "Arabic (ORT test)",
+            description = R.string.engine_desc_nemo_ctc_ar,
+            family = EngineFamily.NEMO_CTC,
+            languages = listOf("ar"),
+            licenseId = "CC-BY-4.0",
+            licenseKey = "nemo-ctc-ar",
+            livePartials = false,
+            files = listOf(
+                ModelFile(FileRole.ENCODER, "model.int8.ort", "$ARORT_BASE/model.int8.ort",
+                    "06d2ed408657a601a0292f88ee1c97434cd0a8a8a38e838cf08910008e704862", 174_201_600L),
+                ModelFile(FileRole.TOKENS, "tokens.txt", "$ARORT_BASE/tokens.txt",
                     "9b938381a19a69bb279cdcfc299419f25a049ea1de192e0d10317274a0f20074", 12_858L),
             ),
         ),
