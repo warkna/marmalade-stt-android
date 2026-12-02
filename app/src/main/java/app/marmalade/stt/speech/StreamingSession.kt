@@ -557,11 +557,11 @@ class StreamingSession(
             // lagging session would ignore cancellation until it caught up.
             ensureActive()
             buffer.append(hop.audio)
-            if (hop.index < 20) {
+            if (hop.index < 40) {
                 var sq = 0.0
                 for (x in hop.audio) sq += x * x
                 val db = 10 * Math.log10(sq / hop.audio.size + 1e-12)
-                Log.d(TIMING_TAG, "hop ${hop.index} ${"%.1f".format(db)} dBFS")
+                Log.i(TIMING_TAG, "hop ${hop.index} ${"%.1f".format(db)} dBFS")
             }
             preGain.append(hop.preGain)
 
@@ -574,6 +574,7 @@ class StreamingSession(
                 if (earlySilence && earlyVad?.isSpeechDetected() == true) earlySilence = false
                 offset += VAD_WINDOW_SIZE
                 fed += VAD_WINDOW_SIZE
+                if (fed < 48000 && !isSpeechStarted) Log.i(TIMING_TAG, "vad ${fed / 16} ms speech=${vad.isSpeechDetected()}")
                 if (turnOpen) gate?.append(window)
 
                 if (!isSpeechStarted && vad.isSpeechDetected()) {
@@ -585,7 +586,7 @@ class StreamingSession(
                         gate?.resume()
                     } else {
                         speechStartOffset = (offset - keepSamples).coerceAtLeast(0)
-                        Log.d(TIMING_TAG, "onset at buffer ${offset / 16} ms (fed ${fed / 16} ms); lead-in ${(offset - speechStartOffset) / 16} ms")
+                        Log.i(TIMING_TAG, "onset at buffer ${offset / 16} ms (fed ${fed / 16} ms); lead-in ${(offset - speechStartOffset) / 16} ms")
                         keepSamples = PREROLL_SAMPLES
                         partialFrom = speechStartOffset
                         committed.clear()

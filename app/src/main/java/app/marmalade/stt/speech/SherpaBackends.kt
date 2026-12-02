@@ -429,7 +429,7 @@ internal class SherpaSileroVad private constructor(private val vad: Vad) : Speec
             val config = VadModelConfig(
                 sileroVadModelConfig = SileroVadModelConfig(
                     model = SILERO_VAD_ASSET,
-                    threshold = 0.5f,
+                    threshold = 0.35f,
                     minSilenceDuration = minSilenceSeconds,
                     minSpeechDuration = 0.25f,
                     windowSize = StreamingSession.VAD_WINDOW_SIZE,
